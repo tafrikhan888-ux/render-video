@@ -41,3 +41,11 @@ Disiapkan somat, 30 Desember 2026. Tinggal konek ke akun GitHub ahmad.
 Setelah konek dan satu render uji berhasil, aturan mainnya:
 render video-as-code dijalankan di GitHub, bukan di mesin somat —
 kecuali render kecil/cepat yang lebih praktis lokal.
+
+## Aturan kecepatan (permintaan ahmad, 30 Des 2026)
+
+- Rakitan ffmpeg (potong, gabung klip seformat, ganti container,
+  tempel audio) pakai **stream copy** (`-c copy`) bila memungkinkan —
+  tanpa re-encode, selesai dalam detik.
+- Render Remotion/HyperFrames tetap harus encode frame, stream copy
+  tidak berlaku di sana; kecepatannya dari runner GitHub + concurrency.
