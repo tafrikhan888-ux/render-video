@@ -1,0 +1,55 @@
+name: Render Video (Remotion)
+
+# Jalankan manual dari tab Actions, atau dipicu somat lewat API workflow_dispatch.
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "ID composition Remotion yang dirender"
+        required: true
+        default: "HelloWorld"
+      output:
+        description: "Nama file output MP4"
+        required: true
+        default: "out/video.mp4"
+      props:
+        description: "Props JSON untuk composition (opsional)"
+        required: false
+        default: ""
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browser untuk Remotion
+        run: npx remotion browser ensure
+
+      - name: Render
+        run: |
+          mkdir -p "$(dirname '${{ inputs.output }}')"
+          if [ -n '${{ inputs.props }}' ]; then
+            echo '${{ inputs.props }}' > /tmp/props.json
+            npx remotion render src/index.ts '${{ inputs.composition }}' '${{ inputs.output }}' --props=/tmp/props.json
+          else
+            npx remotion render src/index.ts '${{ inputs.composition }}' '${{ inputs.output }}'
+          fi
+
+      - name: Upload hasil render
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render
+          path: ${{ inputs.output }}
+          retention-days: 14
